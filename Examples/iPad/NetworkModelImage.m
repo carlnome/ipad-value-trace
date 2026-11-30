@@ -14,11 +14,18 @@ static BOOL VTValidNumber(id value) {
 
 VTScoreCardModel *VTParseScore(NSData *data, NSInteger status, NSString *requestID,
                                     NSString **problem) {
+    return VTParseScoreObserved(data, status, requestID, problem, NULL);
+}
+
+VTScoreCardModel *VTParseScoreObserved(NSData *data, NSInteger status, NSString *requestID,
+                                      NSString **problem, BOOL *missingTotal) {
+    if (missingTotal) *missingTotal = NO;
     if (status != 200 || !data) { *problem = @"HTTP error"; return nil; }
     id parsed = [NSJSONSerialization JSONObjectWithData:data options:0 error:NULL];
     if (![parsed isKindOfClass:NSDictionary.class]) { *problem = @"invalid JSON"; return nil; }
     NSDictionary *json = parsed;
     id total = json[@"total"], points = json[@"points"], image = json[@"image"];
+    if (missingTotal) *missingTotal = total == nil;
     if (!VTValidNumber(total) || [total doubleValue] <= 0) { *problem = @"invalid total"; return nil; }
     if (!VTValidNumber(points) || [points doubleValue] < 0 || [points doubleValue] > [total doubleValue]) {
         *problem = @"invalid points"; return nil;

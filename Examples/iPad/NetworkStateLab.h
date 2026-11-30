@@ -10,6 +10,8 @@
 @end
 
 VTScoreCardModel *VTParseScore(NSData *data, NSInteger status, NSString *requestID, NSString **problem);
+VTScoreCardModel *VTParseScoreObserved(NSData *data, NSInteger status, NSString *requestID,
+                                         NSString **problem, BOOL *missingTotal);
 UIImage *VTScoreImage(NSString *key);
 
 @interface VTNetworkStateLabController : UIViewController
