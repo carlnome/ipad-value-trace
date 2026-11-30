@@ -1,4 +1,4 @@
-name: Public synthetic Block on iPad
+name: Public network model on iPad
 
 on:
   push:
@@ -53,16 +53,22 @@ jobs:
           xcrun simctl install "$device_id" "$app"
           xcrun simctl launch "$device_id" org.valuetrace.example
           xcrun simctl terminate "$device_id" org.valuetrace.example
+          python3 Scripts/score_fixture.py >"$PWD/.build/fixture-http.log" 2>&1 &
+          fixture_pid=$!
+          trap 'kill "$fixture_pid" 2>/dev/null || true' EXIT
+          curl --fail --silent --show-error --retry 5 --retry-connrefused http://127.0.0.1:18764/health
           xcodebuild -project iPadValueTrace.xcodeproj -scheme ValueTraceExample \
             -configuration "${{ matrix.configuration }}" -destination "platform=iOS Simulator,id=$device_id" \
             -derivedDataPath "$PWD/.build/smoke" -parallel-testing-enabled NO \
-            -resultBundlePath "$PWD/.build/PublicBlock.xcresult" \
+            -resultBundlePath "$PWD/.build/NetworkModel.xcresult" \
             test
       - name: Archive simulator test evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: public-ipad-block-${{ matrix.configuration }}
-          path: .build/PublicBlock.xcresult
+          name: public-ipad-network-${{ matrix.configuration }}
+          path: |
+            .build/NetworkModel.xcresult
+            .build/fixture-http.log
           include-hidden-files: true
           if-no-files-found: warn

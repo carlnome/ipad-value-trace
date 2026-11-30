@@ -1,6 +1,7 @@
 #import <UIKit/UIKit.h>
 #import <ValueTraceKit/ValueTraceKit.h>
 #import <math.h>
+#import "NetworkModelImage.h"
 #if VT_PUBLIC_BLOCK_DEMO
 #import "SyntheticCallback.h"
 #endif
@@ -72,6 +73,14 @@
     _ruleLabel.numberOfLines = 0;
     [stack addArrangedSubview:_sourceLabel];
     [stack addArrangedSubview:_ruleLabel];
+#if TARGET_OS_SIMULATOR
+    UIButton *network = [UIButton buttonWithType:UIButtonTypeSystem];
+    [network setTitle:@"Network → model → image" forState:UIControlStateNormal];
+    network.accessibilityIdentifier = @"network.open";
+    [network addTarget:self action:@selector(showNetworkExperiment) forControlEvents:UIControlEventTouchUpInside];
+    [network.heightAnchor constraintGreaterThanOrEqualToConstant:44].active = YES;
+    [stack addArrangedSubview:network];
+#endif
 #if VT_PUBLIC_BLOCK_DEMO
     _callbackInput = 6;
     _callbackEvents = [NSMutableArray new];
@@ -120,6 +129,15 @@
                             (long)result, (unsigned long)_callbackCalls];
     _callbackEvidence.text = events.count == 0 ? @"events=0" :
         [NSString stringWithFormat:@"events=%lu %@", (unsigned long)events.count, events.lastObject.displayValue];
+}
+#endif
+
+#if TARGET_OS_SIMULATOR
+- (void)showNetworkExperiment {
+    UINavigationController *experiment = [[UINavigationController alloc]
+        initWithRootViewController:[VTNetworkModelImageController new]];
+    experiment.modalPresentationStyle = UIModalPresentationFullScreen;
+    [self presentViewController:experiment animated:NO completion:nil];
 }
 #endif
 

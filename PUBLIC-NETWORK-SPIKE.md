@@ -1,0 +1,5 @@
+# Network → model → image (public simulator experiment)
+
+Open **Network → model → image**. Start A then B; B returns and draws the dusk picture with a 75% badge. In Debug, tap the badge to see its HTTP result, raw fields, evaluated formula and view-model binding. Release delayed A only after B is on screen: A decodes to the same 75%, but is older and must not replace the image or provenance. An invalid C response (zero total) is rejected without replacing either. The code makes actual NSURLSession HTTP requests to a synthetic loopback server; it doesn't use production services or the private Kit. The picture is generated locally from the model key. This is explicit provenance for one diagnostic rule, not automatic program slicing.
+
+On a Mac, run `python3 Scripts/score_fixture.py` alongside the simulator. The workflow starts the fixture automatically and keeps both screenshots and HTTP logs. Debug enables the badge diagnostic panel; Release retains normal display, not the panel. No app release or main-branch change is part of this experiment.
