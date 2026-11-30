@@ -27,7 +27,8 @@
 }
 - (void)shown:(NSString *)value card:(NSString *)card image:(NSString *)image app:(XCUIApplication *)app {
     XCTAssertEqualObjects(app.buttons[[card stringByAppendingString:@".value"]].label, value);
-    XCTAssertTrue(app.images[[NSString stringWithFormat:@"%@.image.%@", card, image]].exists);
+    NSString *identifier = [NSString stringWithFormat:@"%@.image.%@", card, image];
+    XCTAssertTrue(app.images[identifier].exists);
 }
 - (void)proof:(NSString *)proof card:(NSString *)card app:(XCUIApplication *)app {
 #if VT_PUBLIC_BLOCK_DEMO
