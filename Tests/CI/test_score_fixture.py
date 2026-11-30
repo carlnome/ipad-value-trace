@@ -35,7 +35,7 @@ class ScoreFixtureTests(unittest.TestCase):
     def test_invalid_payload_and_no_cross_session_release(self):
         self.assertEqual(self.body("/score/demo/C")["total"], 0)
         with self.assertRaises(HTTPError) as error:
-            self.body("/score/demo/D")
+            self.body("/score/demo/Z")
         self.assertEqual(error.exception.code, 404)
         with concurrent.futures.ThreadPoolExecutor() as pool:
             old = pool.submit(self.body, "/score/demo/A")
@@ -43,3 +43,12 @@ class ScoreFixtureTests(unittest.TestCase):
             self.assertFalse(old.done())
             self.body("/release/demo")
             old.result()
+
+    def test_refresh_fixture_boundaries_travel_over_http(self):
+        self.assertEqual(self.body("/score/edge/D")["points"], 1)
+        self.assertEqual(self.body("/score/edge/E")["points"], 149)
+        self.assertNotIn("total", self.body("/score/edge/G"))
+        self.assertIs(self.body("/score/edge/H")["points"], True)
+        with self.assertRaises(HTTPError) as error:
+            self.body("/score/edge/F")
+        self.assertEqual(error.exception.code, 503)

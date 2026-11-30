@@ -10,6 +10,10 @@ FIXTURES = {
     "A": {"points": 3, "total": 4, "image": "dawn"},
     "B": {"points": 45, "total": 60, "image": "dusk"},
     "C": {"points": 10, "total": 0, "image": "dawn"},
+    "D": {"points": 1, "total": 2, "image": "dawn"},
+    "E": {"points": 149, "total": 200, "image": "dusk"},
+    "G": {"points": 42, "image": "dawn"},
+    "H": {"points": True, "total": 70, "image": "dawn"},
 }
 
 
@@ -30,7 +34,7 @@ def make_server(port):
         def do_GET(self):
             if self.path == "/health":
                 return self.send_json(200, {"ready": True})
-            score = re.fullmatch(r"/score/([A-Za-z0-9-]{1,64})/([ABC])", self.path)
+            score = re.fullmatch(r"/score/([A-Za-z0-9-]{1,64})/([A-H])", self.path)
             release = re.fullmatch(r"/release/([A-Za-z0-9-]{1,64})", self.path)
             if not (score or release):
                 return self.send_json(404, {"error": "unknown fixture"})
@@ -47,6 +51,8 @@ def make_server(port):
                     return self.send_json(504, {"error": "old fixture not released"})
             if key == "B" and not started.wait(timeout=10):
                 return self.send_json(504, {"error": "older request did not start"})
+            if key == "F":
+                return self.send_json(503, {"error": "synthetic refresh failure"})
             self.send_json(200, FIXTURES[key])
 
     return ThreadingHTTPServer(("127.0.0.1", port), FixtureHandler)

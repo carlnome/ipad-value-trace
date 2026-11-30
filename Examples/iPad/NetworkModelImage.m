@@ -1,15 +1,8 @@
 #import "NetworkModelImage.h"
+#import "NetworkStateLab.h"
 #import <math.h>
 #import <CoreFoundation/CoreFoundation.h>
 
-@interface VTScoreCardModel : NSObject
-@property (nonatomic, copy) NSString *requestID;
-@property (nonatomic, copy) NSString *imageKey;
-@property (nonatomic, copy) NSString *displayValue;
-@property (nonatomic) double points;
-@property (nonatomic) double total;
-@property (nonatomic) NSInteger httpStatus;
-@end
 @implementation VTScoreCardModel
 @end
 
@@ -19,7 +12,7 @@ static BOOL VTValidNumber(id value) {
         isfinite([value doubleValue]);
 }
 
-static VTScoreCardModel *VTParseScore(NSData *data, NSInteger status, NSString *requestID,
+VTScoreCardModel *VTParseScore(NSData *data, NSInteger status, NSString *requestID,
                                     NSString **problem) {
     if (status != 200 || !data) { *problem = @"HTTP error"; return nil; }
     id parsed = [NSJSONSerialization JSONObjectWithData:data options:0 error:NULL];
@@ -41,7 +34,7 @@ static VTScoreCardModel *VTParseScore(NSData *data, NSInteger status, NSString *
     return model;
 }
 
-static UIImage *VTScoreImage(NSString *key) {
+UIImage *VTScoreImage(NSString *key) {
     BOOL dusk = [key isEqualToString:@"dusk"];
     return [[[UIGraphicsImageRenderer alloc] initWithSize:CGSizeMake(640, 260)]
         imageWithActions:^(UIGraphicsImageRendererContext *context) {
@@ -102,6 +95,10 @@ static UIImage *VTScoreImage(NSString *key) {
 - (void)viewDidLoad {
     [super viewDidLoad];
     self.title = @"Network → model → image";
+    UIBarButtonItem *state = [[UIBarButtonItem alloc] initWithTitle:@"State cases"
+        style:UIBarButtonItemStylePlain target:self action:@selector(openStateLab)];
+    state.accessibilityIdentifier = @"state.open";
+    self.navigationItem.rightBarButtonItem = state;
     self.navigationItem.leftBarButtonItem = [[UIBarButtonItem alloc]
         initWithBarButtonSystemItem:UIBarButtonSystemItemClose target:self action:@selector(closeExperiment)];
     self.view.backgroundColor = UIColor.systemBackgroundColor;
@@ -166,6 +163,10 @@ static UIImage *VTScoreImage(NSString *key) {
     [stack addArrangedSubview:_details];
 #endif
 }
+- (void)openStateLab {
+    [self.navigationController pushViewController:[VTNetworkStateLabController new] animated:NO];
+}
+
 - (void)closeExperiment { [self dismissViewControllerAnimated:YES completion:nil]; }
 - (void)dealloc { [_session invalidateAndCancel]; }
 
