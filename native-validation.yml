@@ -1,0 +1,41 @@
+name: QYDiagnosticVerification
+options:
+  deploymentTarget:
+    iOS: "15.0"
+settings:
+  base:
+    CLANG_ENABLE_OBJC_ARC: YES
+    GENERATE_INFOPLIST_FILE: YES
+    TARGETED_DEVICE_FAMILY: "2"
+    SWIFT_VERSION: "5.0"
+targets:
+  QYDiagnosticVerification:
+    type: application
+    platform: iOS
+    sources:
+      - native-validation/App
+      - clients/ios
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: org.qyverify.diagnostic
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+  QYDiagnosticVerificationUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [native-validation/UITests]
+    dependencies:
+      - target: QYDiagnosticVerification
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: org.qyverify.diagnostic.uitests
+        TEST_TARGET_NAME: QYDiagnosticVerification
+schemes:
+  QYDiagnosticVerification:
+    build:
+      targets:
+        QYDiagnosticVerification: all
+        QYDiagnosticVerificationUITests: [test]
+    test:
+      config: Debug
+      targets:
+        - QYDiagnosticVerificationUITests

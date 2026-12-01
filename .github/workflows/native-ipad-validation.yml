@@ -1,0 +1,45 @@
+name: Native iPad adapter verification
+
+on:
+  push:
+    branches: [ci/native-ipad-validation]
+
+permissions:
+  contents: read
+
+jobs:
+  simulator:
+    runs-on: macos-26
+    timeout-minutes: 25
+    env:
+      VALIDATION_OUTPUT: ${{ runner.temp }}/native-ipad-validation
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Verify adapter from 4de94b6 and record CI identity
+        run: |
+          set -euo pipefail
+          mkdir -p "$VALIDATION_OUTPUT"
+          {
+            printf 'CI commit: %s\nReference adapter commit: 4de94b6\n' "$GITHUB_SHA"
+            shasum -a 256 -c <<'CHECKSUMS'
+          e8293f48a22a38cf1a557ef53d7d9dd761ff51b02910886e1bb8f08f506dc28e  clients/ios/QYDiagnosticAdapter.h
+          7666708aaefdee72849c2041f24144c2027a06fee86f9b05b1170638428ab17a  clients/ios/QYDiagnosticAdapter.m
+          CHECKSUMS
+          } | tee "$VALIDATION_OUTPUT/source-identity.txt"
+      - name: Prepare XcodeGen
+        run: command -v xcodegen >/dev/null || brew install xcodegen
+      - name: Compile and test on iPad Simulator
+        run: bash native-validation/run-ipad.sh
+      - name: Archive Xcode evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: native-ipad-validation-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/native-ipad-validation/*.xcresult
+            ${{ runner.temp }}/native-ipad-validation/xcodebuild.log
+            ${{ runner.temp }}/native-ipad-validation/source-identity.txt
+          if-no-files-found: warn
+          retention-days: 7
